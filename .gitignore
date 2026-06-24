@@ -1,0 +1,9 @@
+.env
+.groq_key
+__pycache__/
+*.pyc
+.pytest_cache/
+events_*.json
+all_events.json
+compact.json
+.venv/
