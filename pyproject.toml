@@ -1,0 +1,27 @@
+[project]
+name = "dme-coordination"
+version = "0.1.0"
+description = "Automated Medicare DME back-end coordination — an LLM-agent + state-machine nurse console."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2",      # typed domain models + validated request/LLM bodies
+    "fastapi>=0.110",   # the web API
+    "uvicorn>=0.27",    # ASGI server that runs FastAPI
+    "litellm>=1.40",    # provider-agnostic LLM client (default: Groq; swap via the model string)
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7",        # the test suite — runs offline, LLM force-disabled in conftest.py
+]
+
+# Flat-script entrypoints (server.py / run.py) import the `dme` package from the repo root,
+# so there's no wheel to build — uv just manages the virtualenv and dependencies.
+[tool.uv]
+package = false
+
+# Test config (migrated from pytest.ini; pytest reads this table directly).
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DME Coordination Console</title>
+<style>
+  :root{--bg:#faf9f7;--card:#fff;--ink:#1c1b19;--muted:#6b6a65;--line:#e6e4de;
+        --good-b:#e1f5ee;--good-t:#0f6e56;--warn-b:#faeeda;--warn-t:#854f0b;
+        --bad-b:#fcebeb;--bad-t:#a32d2d;--info-b:#e6f1fb;--info-t:#185fa5;--accent:#534ab7;}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);
+       color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:22px;font-weight:600;margin:0 0 4px}
+  .patient{color:var(--muted);font-size:13px;margin-bottom:18px}
+  .badge{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;margin-left:6px}
+  .tabs{display:flex;gap:8px;margin-bottom:18px}
+  .tab{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--line);background:var(--card);
+       border-radius:8px;cursor:pointer;color:var(--muted)}
+  .tab.on{border-color:var(--accent);color:var(--accent);font-weight:500}
+  button{font:inherit;cursor:pointer}
+  .btn{padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px}
+  .btn:hover{background:#f1efe9}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .scn{padding:6px 11px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:13px}
+  .scn.on{border-color:var(--accent);color:var(--accent);background:#eeedfe}
+  .transport{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .transport input[type=range]{flex:1;min-width:120px}
+  .muted{color:var(--muted);font-size:13px}
+  .tracks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+  .tk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .tk .lbl{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .pill{display:inline-block;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:500}
+  .q-good{background:var(--good-b);color:var(--good-t)} .q-warn{background:var(--warn-b);color:var(--warn-t)}
+  .q-bad{background:var(--bad-b);color:var(--bad-t)} .q-info{background:var(--info-b);color:var(--info-t)}
+  .feed{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;
+        max-height:400px;overflow-y:auto;margin-bottom:16px}
+  .ev{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:flex-start}
+  .ev:first-child{border-top:0}
+  .ev.llm{background:#f4f3fd;margin:0 -8px;padding:8px;border-radius:8px;border-top:0}
+  .evday{font-size:11px;color:var(--muted);min-width:44px;white-space:nowrap}
+  .evtk{font-size:11px;min-width:74px;font-weight:500}
+  .tk-supplier{color:#0f6e56}.tk-order{color:#854f0b}.tk-coverage{color:#534ab7}
+  .tk-patient{color:#185fa5}.tk-case{color:#1c1b19}
+  .evbody{flex:1;font-size:14px}
+  .evrat{font-size:12px;color:var(--muted);margin-top:2px}
+  .chip{display:inline-block;margin-top:4px;font-size:11px;padding:2px 8px;border-radius:6px;
+        background:#eeedfe;color:#3c3489}
+  .chip.fb{background:var(--warn-b);color:var(--warn-t)}
+  .pending{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .pending h3{margin:0 0 4px;font-size:17px;font-weight:600}
+  .pending .ph{font-size:12px;color:var(--muted)}
+  .draft{background:#f4f3fd;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:14px;font-style:italic}
+  .hint{background:var(--warn-b);color:var(--warn-t);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+  textarea,input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin-top:10px}
+  textarea{min-height:64px;resize:vertical}
+  .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ex button{font-size:12px;color:var(--muted);background:#f1efe9;border:0;border-radius:6px;padding:4px 9px;text-align:left}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .metric .m-l{font-size:11px;color:var(--muted)} .metric .m-v{font-size:19px;font-weight:600;margin-top:2px}
+  .outcome{border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;margin-bottom:10px}
+  .esc{background:var(--warn-b);color:var(--warn-t);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13px}
+  .esc div{margin-top:3px}
+  @media(max-width:720px){.tracks,.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DME coordination console</h1>
+  <div class="patient">Eleanor Martinez · 72 · Original Medicare Part B · standard manual wheelchair (K0001) · PCP Dr. Sarah Chen<span id="llm"></span></div>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-watch">Watch — autonomous engine</button>
+    <button class="tab" id="tab-inter">Interactive — you take the calls</button>
+  </div>
+
+  <section id="panel-watch">
+    <div class="row" id="scnRow"></div>
+    <div class="transport">
+      <button class="btn btn-primary" id="play">▶ Replay</button>
+      <button class="btn" id="step">Step ▸</button>
+      <input type="range" id="slider" min="0" max="1" value="0">
+      <span class="muted" id="dayout">day 0</span>
+    </div>
+    <p class="muted" id="scnDesc"></p>
+  </section>
+
+  <section id="panel-inter" hidden>
+    <div class="transport">
+      <button class="btn btn-primary" id="startBtn">▶ Start a live case</button>
+      <span class="muted">You play the supplier / PCP / patient. The app classifies replies (LLM) and runs the state machine.</span>
+    </div>
+    <div id="pending"></div>
+  </section>
+
+  <div class="tracks" id="tracks"></div>
+  <div class="feed" id="feed"></div>
+  <div id="score"></div>
+</div>
+
+<script>
+const GOOD=new Set(["Confirmed","Valid","CostEstimated","Consented","NotifiedDelivery","DeliveryScheduled","ClosedDelivered","Acknowledged","EligibilityActive","ItemCovered","Delivered"]);
+const BAD=new Set(["DeclinedNotAccepting","DeclinedOutOfStock","DeclinedOutOfArea","WentSilent","FellThrough","InvalidWrongCode","Lost","Unacknowledged","Declined","Escalated","ClosedFailed","EligibilityInactive","ItemNotCovered","Unreachable"]);
+const TLABEL={case:"Case",supplier:"Supplier",order:"Order",coverage:"Coverage",patient:"Patient"};
+function qual(s){if(!s||s==="—")return"info";if(GOOD.has(s))return"good";if(BAD.has(s))return"bad";return"warn";}
+function esc(t){return (t||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+const $=id=>document.getElementById(id);
+let mode="watch";
+const wd={data:null,day:0,timer:null};
+const it={id:null,snap:null};
+
+async function api(path,body){const r=await fetch(path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});return r.json();}
+
+function pill(s){return `<span class="pill q-${qual(s)}">${esc(s)}</span>`;}
+function renderTracks(map){
+  $("tracks").innerHTML=["case","supplier","order","coverage","patient"].map(t=>
+    `<div class="tk"><div class="lbl">${TLABEL[t]}</div>${pill(map[t]||"—")}</div>`).join("");
+}
+function llmChip(l){
+  if(l===1)return `<div><span class="chip fb">⚠ deterministic fallback</span></div>`;
+  if(Array.isArray(l))return `<div><span class="chip">AI · ${esc(l[0])} · ${l[1]} tok · ${l[2]} ms</span></div>`;
+  return "";
+}
+function renderFeed(events,upto){
+  const rows=events.filter(e=>upto==null||e[0]<=upto).map(e=>{
+    const [d,tr,k,s,to,r,l]=e;
+    const rat=r?`<div class="evrat">${esc(r)}</div>`:"";
+    return `<div class="ev ${k==='llm'?'llm':''}"><span class="evday">${mode==='inter'?'·':'day '+d}</span>`+
+           `<span class="evtk tk-${tr}">${tr}</span>`+
+           `<span class="evbody">${esc(s)}${rat}${llmChip(l)}</span></div>`;
+  }).join("");
+  const f=$("feed");f.innerHTML=rows;f.scrollTop=f.scrollHeight;
+}
+function renderScore(sc,escal,outcome){
+  const oq=outcome==="ClosedDelivered"?"good":(escal?"warn":(outcome==="ClosedFailed"?"bad":"info"));
+  let h=`<div class="outcome q-${oq}">${esc(outcome)}</div>`;
+  const cards=[["suppliers called",sc.suppliers_contacted],["nudges",sc.nudges_sent],["corrections",sc.corrections_requested],
+    ["est. cost",sc.est_patient_cost!=null?("$"+Math.round(sc.est_patient_cost)):"—"],
+    ["LLM calls",sc.llm_calls],["fallbacks",sc.llm_fallbacks]];
+  h+=`<div class="metrics">`+cards.map(c=>`<div class="metric"><div class="m-l">${c[0]}</div><div class="m-v">${c[1]}</div></div>`).join("")+`</div>`;
+  if(escal){h+=`<div class="esc"><strong>⚠ Escalated to a human — what we tried</strong>`+escal.map(l=>`<div>${esc(l)}</div>`).join("")+`</div>`;}
+  $("score").innerHTML=h;
+}
+
+/* ---- WATCH mode ---- */
+function trackStates(events,upto){const m={};for(const e of events){if(e[4]&&e[0]<=upto)m[e[1]]=e[4];}return m;}
+function watchRender(){
+  if(!wd.data)return;
+  renderTracks(trackStates(wd.data.events,wd.day));
+  renderFeed(wd.data.events,wd.day);
+  renderScore(wd.data.scorecard,wd.data.escalation,wd.data.scorecard.outcome);
+  const md=wd.data.events[wd.data.events.length-1][0];
+  $("slider").max=md;$("slider").value=wd.day;$("dayout").textContent=`day ${wd.day} / ${md}`;
+}
+function watchStop(){if(wd.timer){clearInterval(wd.timer);wd.timer=null;}$("play").textContent="▶ Replay";}
+function watchPlay(){watchStop();wd.day=0;watchRender();$("play").textContent="⏸ Pause";
+  const md=wd.data.events[wd.data.events.length-1][0];
+  wd.timer=setInterval(()=>{if(wd.day>=md){watchStop();return;}wd.day++;watchRender();},850);}
+async function loadScenario(name){
+  watchStop();
+  document.querySelectorAll("#scnRow .scn").forEach(b=>b.classList.toggle("on",b.dataset.n===name));
+  wd.data=await api("/api/scripted",{scenario:name});
+  $("scnDesc").textContent=wd.data.desc;
+  wd.day=wd.data.events[wd.data.events.length-1][0];
+  watchRender();
+}
+
+/* ---- INTERACTIVE mode ---- */
+function renderPending(p){
+  if(!p){$("pending").innerHTML=`<div class="pending"><h3>Case closed.</h3><div class="ph">Start a new live case to run it again.</div></div>`;return;}
+  const ph=p.phone?`<span class="ph"> · ${esc(p.phone)}</span>`:"";
+  const draft=p.draft?`<div class="draft">“${esc(p.draft)}”</div>`:"";
+  const hint=p.hint?`<div class="hint">${esc(p.hint)}</div>`:"";
+  const ex=(p.examples||[]).map(x=>`<button data-ex="${esc(x)}">${esc(x)}</button>`).join("");
+  const inputEl=p.input==="code"
+    ? `<input type="text" id="resp" placeholder="e.g. K0001" autocomplete="off">`
+    : `<textarea id="resp" placeholder="Paste what they said…"></textarea>`;
+  const silent=p.allow_silent?`<button class="btn" id="silentBtn">No callback yet</button>`:"";
+  $("pending").innerHTML=`<div class="pending"><h3>${esc(p.title)}${ph}</h3>
+    <div class="ph">${esc(p.instruction)}</div>${draft}${hint}${inputEl}
+    <div class="ex">${ex}</div>
+    <div class="actions"><button class="btn btn-primary" id="submitBtn">Submit</button>${silent}</div></div>`;
+  document.querySelectorAll("#pending .ex button").forEach(b=>b.onclick=()=>{$("resp").value=b.dataset.ex;});
+  $("submitBtn").onclick=()=>sendResp({text:$("resp").value});
+  if($("silentBtn"))$("silentBtn").onclick=()=>sendResp({silent:true});
+}
+function interRender(){
+  const s=it.snap;renderTracks(s.tracks);renderFeed(s.events,null);
+  renderScore(s.scorecard,s.escalation,s.outcome);renderPending(s.done?null:s.pending);
+}
+async function interStart(){it.snap=await api("/api/start",{});it.id=it.snap.id;$("startBtn").textContent="↻ Restart case";interRender();}
+async function sendResp(payload){it.snap=await api("/api/respond",{id:it.id,...payload});interRender();}
+
+/* ---- tabs / boot ---- */
+function setMode(m){
+  mode=m;watchStop();
+  $("tab-watch").classList.toggle("on",m==="watch");$("tab-inter").classList.toggle("on",m==="inter");
+  $("panel-watch").hidden=m!=="watch";$("panel-inter").hidden=m!=="inter";
+  if(m==="watch"){if(wd.data)watchRender();}
+  else{if(it.snap)interRender();else{renderTracks({});$("feed").innerHTML="";$("score").innerHTML="";renderPending(null);$("pending").innerHTML="";}}
+}
+$("tab-watch").onclick=()=>setMode("watch");
+$("tab-inter").onclick=()=>setMode("inter");
+$("play").onclick=()=>{if(wd.timer)watchStop();else watchPlay();};
+$("step").onclick=()=>{watchStop();const md=wd.data.events[wd.data.events.length-1][0];if(wd.day<md)wd.day++;watchRender();};
+$("slider").oninput=e=>{watchStop();wd.day=+e.target.value;watchRender();};
+$("startBtn").onclick=interStart;
+
+(async()=>{
+  const meta=await api("/api/scenarios");
+  $("llm").innerHTML=meta.llm?`<span class="badge q-good">LLM on</span>`:`<span class="badge q-warn">LLM off — rules only</span>`;
+  $("scnRow").innerHTML=meta.scenarios.map((s,i)=>`<button class="scn ${i===0?'on':''}" data-n="${s.name}" title="${esc(s.desc)}">${s.name}</button>`).join("");
+  document.querySelectorAll("#scnRow .scn").forEach(b=>b.onclick=()=>loadScenario(b.dataset.n));
+  loadScenario(meta.scenarios[0].name);
+})();
+</script>
+</body>
+</html>

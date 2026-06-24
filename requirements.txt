@@ -1,0 +1,8 @@
+# Pip fallback for the runtime deps (Python 3.10+):  pip install -r requirements.txt
+# Canonical source is pyproject.toml — uv users run `uv sync` instead and can ignore this file.
+pydantic>=2          # typed domain models + validated request/LLM bodies
+fastapi>=0.110       # the web API
+uvicorn>=0.27        # ASGI server that runs FastAPI
+litellm>=1.40        # provider-agnostic LLM client (default: Groq; swap via the model string)
+
+# Tests:  pip install pytest
